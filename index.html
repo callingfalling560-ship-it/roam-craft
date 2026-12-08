@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoamCraft — Smart Local Travel Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #F7F5F0;
+      --bg-secondary: #EFECE6;
+      --bg-card: #FFFFFF;
+      --bg-accent-soft: #E8EEF7;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --accent-blue: #2B59C3;
+      --accent-blue-hover: #1E429F;
+      --accent-emerald: #0F766E;
+      --border-light: #E4E2DD;
+      --border-strong: #D4D0C8;
+      --shadow-sm: 0 2px 8px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 12px 32px rgba(24, 24, 27, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Editorial Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 5%;
+      border-bottom: 1px solid var(--border-light);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: rgba(247, 245, 240, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .top-bar .brand {
+      color: var(--text-primary);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .top-bar .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 5%;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 3rem;
+      padding: 4.5rem 0 3.5rem;
+      border-bottom: 1px solid var(--border-light);
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(2.8rem, 5vw, 4.4rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent-blue);
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin-bottom: 2rem;
+    }
+
+    .flow-card {
+      background: var(--bg-accent-soft);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      border: 1px solid rgba(43, 89, 195, 0.12);
+    }
+
+    .flow-card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid rgba(43, 89, 195, 0.1);
+    }
+
+    .flow-step:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .flow-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--accent-blue);
+      min-width: 26px;
+    }
+
+    .flow-text strong {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .flow-text span {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Planner Controls Bar */
+    .planner-controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin: 2.75rem 0;
+      box-shadow: var(--shadow-md);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.25rem;
+      align-items: end;
+    }
+
+    .control-group label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .control-group select,
+    .control-group input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .control-group select:focus,
+    .control-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.82rem 1.4rem;
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-header h2 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 400;
+    }
+
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Destination Cards Grid */
+    .destinations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .dest-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dest-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .dest-card.active {
+      border-color: var(--accent-blue);
+      background: #FAFCFF;
+      box-shadow: 0 0 0 3px rgba(43, 89, 195, 0.12);
+    }
+
+    .dest-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 99px;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      margin-bottom: 0.85rem;
+      width: fit-content;
+    }
+
+    .dest-card.active .dest-badge {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    .dest-card h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .dest-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .dest-summary {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.2rem;
+    }
+
+    .dest-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-light);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    /* Workspace: Itinerary & Budget Split */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 2rem;
+      margin-bottom: 4.5rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Route Map Strip */
+    .route-strip {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .route-strip-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--accent-emerald);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.06em;
+    }
+
+    .route-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .route-arrow {
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Day Tabs */
+    .day-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .day-tab {
+      padding: 0.45rem 1rem;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .day-tab.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+
+    /* Timeline Items */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .timeline-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .time-slot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-blue);
+      font-weight: 500;
+      padding-top: 0.15rem;
+    }
+
+    .activity-card h4 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .activity-card p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .activity-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Budget Panel */
+    .budget-total-box {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .budget-total-box .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #A1A1AA;
+    }
+
+    .budget-amount {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 2.8rem;
+      line-height: 1.1;
+      margin: 0.35rem 0;
+    }
+
+    .budget-sub {
+      font-size: 0.82rem;
+      color: #D4D4D8;
+    }
+
+    .budget-row {
+      margin-bottom: 1.1rem;
+    }
+
+    .budget-row-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .budget-row-header span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-secondary);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .tip-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: var(--bg-accent-soft);
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      color: var(--text-primary);
+    }
+
+    .tip-box strong {
+      color: var(--accent-blue);
+      display: block;
+      margin-bottom: 0.2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .export-btn {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .export-btn:hover {
+      background: var(--bg-secondary);
+      border-color: var(--text-primary);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-light);
+      padding: 2rem 5%;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .hero, .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="brand"><span class="dot"></span> ROAMCRAFT // VIBE CODE 1.0</div>
+    <div>SMART LOCAL TRAVEL PLANNER</div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Travel Intelligence • Theme 03</span>
+        <h1>Curate local routes, <em>itineraries</em> &amp; budgets in seconds.</h1>
+        <p class="hero-desc">
+          Explore handpicked regional escapes, optimize multi-stop transit paths, and calculate transparent per-person trip budgets tailored to your travel style.
+        </p>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-card-title">Planner Workflow</div>
+        <div class="flow-step">
+          <span class="flow-num">01</span>
+          <div class="flow-text">
+            <strong>Explore Destination Options</strong>
+            <span>Filter local gems by vibe, travel radius, and weekend suitability.</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">02</span>
+          <div class="flow-text">
+            <strong>Suggest Routes &amp; Itineraries</strong>
+            <span>Follow time-blocked local loops designed to minimize transit backtracking.</span>
+          </div>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">03</span>
+          <div class="flow-text">
+            <strong>Estimate the Travel Budget</strong>
+            <span>Live cost breakdown across stays, transit, food, and local experiences.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Controls -->
+    <section class="planner-controls" aria-label="Trip Parameters">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="vibeFilter">01 / Travel Vibe</label>
+          <select id="vibeFilter">
+            <option value="all">All Local Escapes</option>
+            <option value="heritage">Heritage &amp; Culture</option>
+            <option value="nature">Hills &amp; Nature</option>
+            <option value="coastal">Coastal &amp; Slow</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="daysSelect">02 / Duration</label>
+          <select id="daysSelect">
+            <option value="2">2 Days (Weekend)</option>
+            <option value="3" selected>3 Days (Extended)</option>
+            <option value="4">4 Days (Deep Dive)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="tierSelect">03 / Comfort Tier</label>
+          <select id="tierSelect">
+            <option value="budget">Backpacker / Smart Saver</option>
+            <option value="comfort" selected>Boutique Comfort</option>
+            <option value="luxury">Curated Luxury</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="travelersInput">04 / Travelers</label>
+          <input type="number" id="travelersInput" min="1" max="12" value="2" />
+        </div>
+
+        <div class="control-group">
+          <button class="btn-primary" id="generateBtn">Update Plan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 01: Destinations -->
+    <section>
+      <div class="section-header">
+        <h2>01. Select a Destination</h2>
+        <span class="section-tag" id="destCountLabel">Showing 4 curated destinations</span>
+      </div>
+      <div class="destinations-grid" id="destinationsGrid"></div>
+    </section>
+
+    <!-- Step 02 & 03: Route + Itinerary & Budget -->
+    <section class="workspace">
+      <div class="panel">
+        <div class="section-header">
+          <h2 id="activeDestTitle">Shantiniketan &amp; Bolpur</h2>
+          <span class="section-tag" id="activeDestDistance">~165 km • 3.5 hrs rail/road</span>
+        </div>
+
+        <div class="route-strip">
+          <div class="route-strip-label">Optimized Local Loop</div>
+          <div class="route-nodes" id="routeNodes"></div>
+        </div>
+
+        <div class="day-tabs" id="dayTabs"></div>
+        <div class="timeline" id="itineraryTimeline"></div>
+      </div>
+
+      <aside class="panel">
+        <div class="section-header">
+          <h2>03. Budget Estimator</h2>
+          <span class="section-tag">INR (₹)</span>
+        </div>
+
+        <div class="budget-total-box">
+          <div class="label">Estimated Total Trip Cost</div>
+          <div class="budget-amount" id="totalCostDisplay">₹18,600</div>
+          <div class="budget-sub" id="perPersonDisplay">₹9,300 per person • 3 days</div>
+        </div>
+
+        <div id="budgetBreakdown"></div>
+
+        <div class="tip-box">
+          <strong>Local Transit &amp; Saving Insight</strong>
+          <span id="localTipText">Book early morning express trains and hire an e-rickshaw (Toto) by the half-day for seamless hopping between Khoai and Visva-Bharati.</span>
+        </div>
+
+        <button class="export-btn" id="copyPlanBtn">Copy Itinerary &amp; Budget Summary</button>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <div>ROAMCRAFT • SMART LOCAL TRAVEL PLANNER</div>
+    <div>BUILT FOR GITHUB PAGES • ZERO DEPENDENCIES</div>
+  </footer>
+
+  <script>
+    const DESTINATIONS = [
+      {
+        id: "shantiniketan",
+        name: "Shantiniketan & Bolpur",
+        vibe: "heritage",
+        vibeLabel: "Heritage & Art",
+        distance: "~165 km • 3.5 hrs via Rail/NH19",
+        summary: "Tagore's open-air university town, red-soil Khoai forests, and Saturday artisan haats.",
+        baseDailyPerPerson: 2600,
+        route: ["Bolpur Station", "Visva-Bharati Campus", "Sonajhuri Khoai Haat", "Kopai Riverbank", "Ballavpur Wildlife Park"],
+        tip: "Book early morning Shatabdi/express trains and hire a local Toto (e-rickshaw) for a fixed half-day loop around Sonajhuri and Amar Kutir.",
+        days: {
+          1: [
+            { time: "08:30 AM", title: "Morning Express Arrival & Heritage Walk", desc: "Arrive at Bolpur, check into a boutique courtyard stay, and walk the shaded avenues around Uttarayan Complex.", tag: "Transit + Culture • ₹450" },
+            { time: "01:00 PM", title: "Traditional Bengali Thali Lunch", desc: "Sample local specialties including postor bora, shukto, and fresh river fish near Shyambati.", tag: "Dining • ₹550" },
+            { time: "04:00 PM", title: "Sonajhuri Khoai Haat & Baul Music", desc: "Browse hand-stitched kantha textiles under sal trees while live Baul folk musicians perform at sunset.", tag: "Local Experience • ₹600" }
+          ],
+          2: [
+            { time: "07:30 AM", title: "Ballavpur Deer Park & Kopai River", desc: "Quiet morning trail through forested wetlands followed by tea overlooking the winding Kopai river.", tag: "Nature • ₹200" },
+            { time: "11:30 AM", title: "Amar Kutir Craft Cooperative", desc: "Explore leather-craft workshops, batik printing studios, and community-run artisan galleries.", tag: "Art & Craft • ₹400" },
+            { time: "06:30 PM", title: "Srijani Shilpagram Cultural Evening", desc: "Open-air folk dance showcase celebrating eastern Indian rural traditions.", tag: "Culture • ₹300" }
+          ],
+          3: [
+            { time: "09:00 AM", title: "Kankalitala Temple & Village Drive", desc: "Scenic countryside drive along red-laterite roads to one of the historic Shakti Peethas.", tag: "Heritage • ₹350" },
+            { time: "01:30 PM", title: "Artisan Café & Departure", desc: "Relaxed slow-brew coffee and pottery shopping before catching the afternoon train back.", tag: "Dining + Return • ₹650" }
+          ],
+          4: [
+            { time: "09:30 AM", title: "Surul Rajbari Terracotta Tour", desc: "Discover 18th-century zamindari architecture and intricate terracotta temple carvings.", tag: "Architecture • ₹400" },
+            { time: "03:00 PM", title: "Pottery & Batik Workshop", desc: "Hands-on afternoon session with local craftspeople before evening departure.", tag: "Workshop • ₹800" }
+          ]
+        }
+      },
+      {
+        id: "darjeeling",
+        name: "Darjeeling & Kurseong",
+        vibe: "nature",
+        vibeLabel: "Hills & Tea",
+        distance: "~615 km • Overnight Train + 2.5 hr Toy Train/Cab",
+        summary: "Misty Himalayan ridges, heritage tea estates, colonial bakeries, and Kanchenjunga sunrises.",
+        baseDailyPerPerson: 3400,
+        route: ["NJP / Bagdogra", "Kurseong Tea Gardens", "Ghoom Monastery", "Mall Road & Chowrasta", "Tiger Hill"],
+        tip: "Stay one night in quieter Kurseong or Makaibari before heading to Darjeeling Mall Road to avoid peak traffic and save 25% on homestays.",
+        days: {
+          1: [
+            { time: "10:00 AM", title: "Hill Cart Road Ascent via Kurseong", desc: "Wind up through pine forests and misty tea slopes, stopping at Margaret's Deck for first-flush tea.", tag: "Scenic Route • ₹900" },
+            { time: "02:30 PM", title: "Glenary's & Chowrasta Promenade", desc: "Check into a ridge-view stay and stroll car-free Mall Road with classic bakery treats.", tag: "Dining • ₹750" },
+            { time: "06:00 PM", title: "Observatory Hill Sunset Walk", desc: "Golden hour views over the Rangeet valley wrapped in prayer flags.", tag: "Sightseeing • Free" }
+          ],
+          2: [
+            { time: "04:30 AM", title: "Tiger Hill Dawn & Batasia Loop", desc: "Watch first light hit Kanchenjunga, followed by the spiral railway loop and Ghoom Monastery.", tag: "Highlight • ₹650" },
+            { time: "11:30 AM", title: "Happy Valley Tea Estate Tasting", desc: "Guided tour of orthodox tea processing and single-estate tasting flight.", tag: "Experience • ₹500" },
+            { time: "07:00 PM", title: "Tibetan Thukpa & Momos Dinner", desc: "Warm up at a family-run kitchen tucked behind Laden La Road.", tag: "Dining • ₹450" }
+          ],
+          3: [
+            { time: "09:00 AM", title: "Himalayan Mountaineering Institute", desc: "Explore Tenzing Norgay's expedition museum and the adjacent Padmaja Naidu conservation park.", tag: "Culture • ₹300" },
+            { time: "02:00 PM", title: "Joy Ride on the DHR Steam Train", desc: "UNESCO heritage narrow-gauge ride between Darjeeling and Ghoom.", tag: "Heritage Rail • ₹1,000" }
+          ],
+          4: [
+            { time: "08:30 AM", title: "Lamahatta Pine Forest & Tinchuley", desc: "Half-day village excursion through cardamom orchards and quiet mountain viewpoints.", tag: "Nature • ₹850" },
+            { time: "03:30 PM", title: "Local Bookstore & Descent Prep", desc: "Pick up Himalayan travelogues at Oxford Book & Stationery before heading downhill.", tag: "Leisure • ₹500" }
+          ]
+        }
+      },
+      {
+        id: "mandarmani",
+        name: "Mandarmani & Tajpur",
+        vibe: "coastal",
+        vibeLabel: "Coastal & Slow",
+        distance: "~175 km • 4 hrs Coastal Highway",
+        summary: "Wide drivable beaches, casuarina groves, red-crab coves, and fresh coastal seafood.",
+        baseDailyPerPerson: 2900,
+        route: ["Kolkata / Kharagpur", "Contai Coastal Road", "Tajpur Casuarina Cove", "Mandarmani Beachfront", "Mohana Estuary"],
+        tip: "Visit mid-week or book beachfront eco-resorts 10 days ahead; combine quiet Tajpur lagoons with Mandarmani sunset walks.",
+        days: {
+          1: [
+            { time: "10:30 AM", title: "Coastal Highway Drive & Check-in", desc: "Arrive by mid-morning, unpack at a sea-facing cottage, and walk the tide line.", tag: "Transit • ₹700" },
+            { time: "01:30 PM", title: "Fresh Catch Coastal Lunch", desc: "Grilled pomfret, prawn malai curry, and coconut water right by the beach.", tag: "Dining • ₹750" },
+            { time: "05:00 PM", title: "Sunset Walk Toward Mohana", desc: "Follow the wide flat shoreline past fishing boats returning with the evening catch.", tag: "Beach Walk • Free" }
+          ],
+          2: [
+            { time: "06:30 AM", title: "Red Crab Cove at Tajpur", desc: "Short 15-minute hop to Tajpur's quiet casuarina-lined beach dotted with tiny red crabs.", tag: "Nature • ₹300" },
+            { time: "11:00 AM", title: "Lagoon Kayaking & Hammock Hours", desc: "Paddle the calm backwater creeks before an unhurried afternoon by the sea.", tag: "Activity • ₹600" },
+            { time: "07:30 PM", title: "Beachfront Bonfire & Acoustic Night", desc: "Starry coastal night with freshly grilled seafood skewers.", tag: "Evening • ₹650" }
+          ],
+          3: [
+            { time: "08:00 AM", title: "Morning Dip & Local Fish Market", desc: "Watch the morning auction at the estuary harbor before brunch and departure.", tag: "Local Life • ₹400" },
+            { time: "12:30 PM", title: "Highway Dhaba Stopover", desc: "Leisurely lunch on the return leg along NH16.", tag: "Return • ₹450" }
+          ],
+          4: [
+            { time: "09:00 AM", title: "Shankarpur Fishing Harbor Excursion", desc: "Explore the bustling trawler docks and quiet temple trails nearby.", tag: "Exploration • ₹400" },
+            { time: "02:00 PM", title: "Ayurvedic Spa & Late Checkout", desc: "Unwind before starting the afternoon drive home.", tag: "Wellness • ₹900" }
+          ]
+        }
+      },
+      {
+        id: "bishnupur",
+        name: "Bishnupur & Mukutmanipur",
+        vibe: "heritage",
+        vibeLabel: "Terracotta & Lakes",
+        distance: "~140 km • 3.5 hrs via Arambagh",
+        summary: "17th-century Malla terracotta temples, Baluchari silk weavers, and Kangsabati dam sunsets.",
+        baseDailyPerPerson: 2400,
+        route: ["Bishnupur Town", "Rasmancha & Jor Bangla", "Weaver's Colony", "Garh Darja", "Mukutmanipur Dam"],
+        tip: "Purchase a single ASI monument pass at Rasmancha—it covers all major terracotta temples across Bishnupur for the entire day.",
+        days: {
+          1: [
+            { time: "09:30 AM", title: "Rasmancha & Jor Bangla Temples", desc: "Marvel at pyramid-towered brick architecture and Mahabharata reliefs carved in baked clay.", tag: "ASI Heritage • ₹250" },
+            { time: "01:30 PM", title: "Malla Heritage Lunch", desc: "Enjoy authentic Bankura cuisine featuring posto, alu jhinge, and sweet mehidana.", tag: "Dining • ₹450" },
+            { time: "04:30 PM", title: "Baluchari Silk Weaving Cluster", desc: "Meet master weavers crafting mythological motifs on traditional jacquard handlooms.", tag: "Craft Trail • ₹300" }
+          ],
+          2: [
+            { time: "08:30 AM", title: "Drive to Mukutmanipur Reservoir", desc: "Head 65 km southwest to the confluence of the Kangsabati and Kumari rivers.", tag: "Road Trip • ₹650" },
+            { time: "01:00 PM", title: "Bonpukuria Deer Park Boat Ride", desc: "Cross the emerald reservoir by local boat to forested islands.", tag: "Nature • ₹400" },
+            { time: "05:15 PM", title: "Musafirana Viewpoint Sunset", desc: "Panoramic dusk views across India's second-largest earthen dam.", tag: "Sightseeing • Free" }
+          ],
+          3: [
+            { time: "08:30 AM", title: "Panchmura Terracotta Village", desc: "Visit the birthplace of the iconic Bankura horse and watch potters shape clay on wheels.", tag: "Artisan Village • ₹350" },
+            { time: "01:00 PM", title: "Chhanabora Sweet Tasting & Return", desc: "Pick up fresh earthen-pot sweets before heading back.", tag: "Food + Return • ₹450" }
+          ],
+          4: [
+            { time: "09:00 AM", title: "Susunia Hill Trek & Rock Inscriptions", desc: "Morning climb up Susunia Hill for ancient Gupta-era carvings and natural springs.", tag: "Adventure • ₹300" },
+            { time: "02:30 PM", title: "Stone-Carving Artisan Guild", desc: "Watch local sculptors chisel basalt and soapstone into intricate figures.", tag: "Craft • ₹400" }
+          ]
+        }
+      }
+    ];
+
+    const TIER_MULTIPLIERS = {
+      budget: { factor: 0.72, label: "Smart Saver" },
+      comfort: { factor: 1.0, label: "Boutique Comfort" },
+      luxury: { factor: 1.65, label: "Curated Luxury" }
+    };
+
+    let state = {
+      vibe: "all",
+      days: 3,
+      tier: "comfort",
+      travelers: 2,
+      selectedDestId: "shantiniketan",
+      activeDay: 1
+    };
+
+    const el = {
+      vibeFilter: document.getElementById("vibeFilter"),
+      daysSelect: document.getElementById("daysSelect"),
+      tierSelect: document.getElementById("tierSelect"),
+      travelersInput: document.getElementById("travelersInput"),
+      generateBtn: document.getElementById("generateBtn"),
+      destinationsGrid: document.getElementById("destinationsGrid"),
+      destCountLabel: document.getElementById("destCountLabel"),
+      activeDestTitle: document.getElementById("activeDestTitle"),
+      activeDestDistance: document.getElementById("activeDestDistance"),
+      routeNodes: document.getElementById("routeNodes"),
+      dayTabs: document.getElementById("dayTabs"),
+      itineraryTimeline: document.getElementById("itineraryTimeline"),
+      totalCostDisplay: document.getElementById("totalCostDisplay"),
+      perPersonDisplay: document.getElementById("perPersonDisplay"),
+      budgetBreakdown: document.getElementById("budgetBreakdown"),
+      localTipText: document.getElementById("localTipText"),
+      copyPlanBtn: document.getElementById("copyPlanBtn")
+    };
+
+    function formatINR(num) {
+      return "₹" + Math.round(num).toLocaleString("en-IN");
+    }
+
+    function renderDestinations() {
+      const filtered = state.vibe === "all"
+        ? DESTINATIONS
+        : DESTINATIONS.filter(d => d.vibe === state.vibe);
+
+      if (!filtered.some(d => d.id === state.selectedDestId) && filtered.length > 0) {
+        state.selectedDestId = filtered[0].id;
+        state.activeDay = 1;
+      }
+
+      el.destCountLabel.textContent = `Showing ${filtered.length} curated destination${filtered.length > 1 ? "s" : ""}`;
+
+      el.destinationsGrid.innerHTML = filtered.map(dest => {
+        const estDaily = dest.baseDailyPerPerson * TIER_MULTIPLIERS[state.tier].factor;
+        const isActive = dest.id === state.selectedDestId;
+        return `
+          <article class="dest-card ${isActive ? "active" : ""}" data-id="${dest.id}">
+            <div>
+              <span class="dest-badge">${dest.vibeLabel}</span>
+              <h3>${dest.name}</h3>
+              <div class="dest-meta">${dest.distance}</div>
+              <p class="dest-summary">${dest.summary}</p>
+            </div>
+            <div class="dest-footer">
+              <span>~${formatINR(estDaily)}/day</span>
+              <span>${isActive ? "Selected ✓" : "Select →"}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".dest-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.selectedDestId = card.dataset.id;
+          state.activeDay = 1;
+          renderAll();
+        });
+      });
+    }
+
+    function renderWorkspace() {
+      const dest = DESTINATIONS.find(d => d.id === state.selectedDestId) || DESTINATIONS[0];
+      el.activeDestTitle.textContent = dest.name;
+      el.activeDestDistance.textContent = dest.distance;
+      el.localTipText.textContent = dest.tip;
+
+      // Render Route Loop
+      el.routeNodes.innerHTML = dest.route.map((stop, i) => `
+        <span>${stop}</span>
+        ${i < dest.route.length - 1 ? '<span class="route-arrow">→</span>' : ""}
+      `).join("");
+
+      // Ensure activeDay is within selected duration
+      if (state.activeDay > state.days) state.activeDay = 1;
+
+      // Render Day Tabs
+      let tabsHtml = "";
+      for (let d = 1; d <= state.days; d++) {
+        tabsHtml += `<button class="day-tab ${d === state.activeDay ? "active" : ""}" data-day="${d}">Day 0${d}</button>`;
+      }
+      el.dayTabs.innerHTML = tabsHtml;
+
+      document.querySelectorAll(".day-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeDay = Number(btn.dataset.day);
+          renderWorkspace();
+        });
+      });
+
+      // Render Timeline
+      const activities = dest.days[state.activeDay] || dest.days[1];
+      el.itineraryTimeline.innerHTML = activities.map(item => `
+        <div class="timeline-item">
+          <div class="time-slot">${item.time}</div>
+          <div class="activity-card">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+            <span class="activity-tag">${item.tag}</span>
+          </div>
+        </div>
+      `).join("");
+
+      renderBudget(dest);
+    }
+
+    function renderBudget(dest) {
+      const tierFactor = TIER_MULTIPLIERS[state.tier].factor;
+      const perPersonTotal = dest.baseDailyPerPerson * tierFactor * state.days;
+      const grandTotal = perPersonTotal * state.travelers;
+
+      el.totalCostDisplay.textContent = formatINR(grandTotal);
+      el.perPersonDisplay.textContent = `${formatINR(perPersonTotal)} per person • ${state.days} days • ${TIER_MULTIPLIERS[state.tier].label}`;
+
+      const categories = [
+        { name: "Boutique Stays & Homestays", pct: 0.42, color: "#2B59C3" },
+        { name: "Intercity & Local Transit", pct: 0.24, color: "#0F766E" },
+        { name: "Regional Dining & Cafés", pct: 0.20, color: "#D97706" },
+        { name: "Passes, Guides & Craft Buffer", pct: 0.14, color: "#52525B" }
+      ];
+
+      el.budgetBreakdown.innerHTML = categories.map(cat => {
+        const val = grandTotal * cat.pct;
+        return `
+          <div class="budget-row">
+            <div class="budget-row-header">
+              <span>${cat.name} (${Math.round(cat.pct * 100)}%)</span>
+              <span>${formatINR(val)}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${cat.pct * 100}%; background: ${cat.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderDestinations();
+      renderWorkspace();
+    }
+
+    el.generateBtn.addEventListener("click", () => {
+      state.vibe = el.vibeFilter.value;
+      state.days = Number(el.daysSelect.value);
+      state.tier = el.tierSelect.value;
+      state.travelers = Math.max(1, Math.min(12, Number(el.travelersInput.value) || 1));
+      el.travelersInput.value = state.travelers;
+      renderAll();
+    });
+
+    el.vibeFilter.addEventListener("change", () => {
+      state.vibe = el.vibeFilter.value;
+      renderAll();
+    });
+
+    el.copyPlanBtn.addEventListener("click", () => {
+      const dest = DESTINATIONS.find(d => d.id === state.selectedDestId) || DESTINATIONS[0];
+      const summary = [
+        `ROAMCRAFT TRIP PLAN: ${dest.name}`,
+        `Duration: ${state.days} Days | Travelers: ${state.travelers} | Tier: ${TIER_MULTIPLIERS[state.tier].label}`,
+        `Route Loop: ${dest.route.join(" -> ")}`,
+        `Estimated Total Budget: ${el.totalCostDisplay.textContent} (${el.perPersonDisplay.textContent})`,
+        `Local Tip: ${dest.tip}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(summary).then(() => {
+        const original = el.copyPlanBtn.textContent;
+        el.copyPlanBtn.textContent = "Copied Plan to Clipboard ✓";
+        setTimeout(() => { el.copyPlanBtn.textContent = original; }, 2200);
+      });
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
